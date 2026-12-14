@@ -1,18 +1,7 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
-const MARKET_DATA = {
-  car: [
-    // دنا پلاس توربو اتوماتیک.
-    { id: "dena", icon: "🚗", title: "دنا پلاس توربو اتوماتیک", price: 1180000000, high: 1195000000, low: 1170000000, bubble: "داخلی" },
-    // تارا V4 LX.
-    { id: "tara", icon: "🚗", title: "تارا V4 LX", price: 1090000000, high: 1110000000, low: 1080000000, bubble: "داخلی" },
-    // تویوتا کرولا هیبرید.
-    { id: "corolla", icon: "🚘", title: "تویوتا کرولا هیبرید", price: 3450000000, high: 3490000000, low: 3410000000, bubble: "وارداتی" },
-    // نیسان قشقایی.
-    { id: "qashqai", icon: "🚘", title: "نیسان قشقایی", price: 3820000000, high: 3860000000, low: 3780000000, bubble: "وارداتی" }
-  ]
-};
+const MARKET_DATA = {};
 
 // عنوان و توضیح هر تب در این شیء نگهداری می‌شود.
 const TAB_INFO = {
@@ -223,7 +212,7 @@ function renderTable() {
     // اگر تب فعال «لیست شخصی» باشد، فقط آیتم‌های ذخیره‌شده را نمایش می‌دهد.
     if (activeTab === "personal") {
         // تمام آرایه‌های داده را کنار هم قرار می‌دهد.
-        const merged = [...MARKET_DATA.summary, ...MARKET_DATA.currency, ...MARKET_DATA.coin, ...MARKET_DATA.gold, ...MARKET_DATA.car];
+        const merged = [...MARKET_DATA.summary, ...MARKET_DATA.currency, ...MARKET_DATA.coin, ...MARKET_DATA.gold];
         // آیتم‌های تکراری را بر اساس id حذف می‌کند.
         const unique = Array.from(new Map(merged.map(item => [item.id, item])).values());
         // فقط آیتم‌هایی را نگه می‌دارد که id آن‌ها در savedIds باشد.
@@ -297,6 +286,10 @@ function renderTable() {
 
     // برای تب خودرو، ستون‌های بیشینه، کمینه و نوع خودرو اضافه می‌شود.
     if (activeTab === "car") {
+        if(!MARKET_DATA.car) {
+            tableContainer.innerHTML = `<div class="empty-msg">به زودی لیست خودرو ها در دسترس قرار خواهد گرفت</div>`;
+            return;
+        }
         tableContainer.innerHTML = `
         <table bordered striped compact>
             <thead>
@@ -437,8 +430,6 @@ async function refreshData() {
 // با کلیک روی دکمه به‌روزرسانی، داده‌ها دوباره دریافت می‌شوند.
 btnRefresh.addEventListener("click", refreshData);
 
-// نمایش اولیه جدول با داده‌های ثابت تا قبل از پاسخ API صفحه خالی نماند
-renderTable();
 animateTabContent();
 // دریافت داده‌های زنده همراه با لودینگ اولیه
 refreshData();
