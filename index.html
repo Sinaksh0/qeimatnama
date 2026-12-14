@@ -1,0 +1,194 @@
+<!-- اعلام می‌کند این فایل یک سند HTML5 است. -->
+<!DOCTYPE html>
+<!-- زبان صفحه فارسی و جهت نوشتار از راست به چپ است. -->
+<html lang="fa" dir="rtl">
+<!-- شروع بخش اطلاعات صفحه؛ این بخش در نمایش اصلی دیده نمی‌شود. -->
+<head>
+  <!-- کدگذاری متن را UTF-8 می‌کند تا فارسی و ایموجی درست نمایش داده شوند. -->
+  <meta charset="UTF-8" />
+  <!-- عرض صفحه را با عرض نمایشگر موبایل هماهنگ می‌کند. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- عنوانی که در تب مرورگر نمایش داده می‌شود. -->
+  <title>قیمت‌نما — سامانه هوشمند پایش قیمت ارز، طلا، سکه و خودرو</title>
+  <!-- فونت Vazirmatn را از اینترنت بارگذاری می‌کند. -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <!-- فایل استایل‌های پروژه را به صفحه وصل می‌کند. -->
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="icon" href="./icon.jpeg" type="image/x-icon/png" />
+</head>
+<!-- شروع محتوای قابل‌مشاهده صفحه. -->
+<body>
+  <div class="loading-overlay" id="pageLoader" role="status" aria-live="polite">
+    <div class="loader-box">
+      <div class="loader-orbit">
+        <span class="orbit-ring outer-ring"></span>
+        <span class="orbit-ring inner-ring"></span>
+        <div class="loader-center-icon">📊</div>
+      </div>
+
+      <div class="loader-brand">قیمت‌نما</div>
+      <div class="loader-status" id="loaderStatus">در حال دریافت نرخ‌های لحظه‌ای بازار...</div>
+
+      <div class="loader-progress">
+        <div class="loader-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+  <!-- محدوده اصلی صفحه و مرکزچین کردن آن. -->
+  <div class="container">
+    <!-- هدر اصلی سایت. -->
+    <header class="top-header">
+      <!-- بخش نام و لوگو. -->
+      <div class="brand-area">
+        <!-- آیکون برند. -->
+        <div class="brand-icon">📊</div>
+        <!-- عنوان و توضیح برند. -->
+        <div class="brand-titles">
+          <!-- نام اصلی سایت. -->
+          <h1>قیمت‌نما</h1>
+          <!-- توضیح کوتاه درباره کار سایت. -->
+          <p>سامانه هوشمند پایش قیمت ارز، طلا، سکه و خودرو</p>
+        </div>
+      </div>
+
+      <!-- بخش وضعیت و دکمه‌های عملیاتی هدر. -->
+      <div class="header-controls">
+        <!-- ردیف وضعیت بازار و ساعت. -->
+        <div class="status-line">
+          <!-- نشان آنلاین بودن بازار. -->
+          <span class="live-pill"><span class="live-dot"></span> بازار زنده • آنلاین</span>
+          <!-- جداکننده بصری بین وضعیت و ساعت. -->
+          <span>|</span>
+          <!-- app.js ساعت لحظه‌ای را داخل این عنصر می‌نویسد. -->
+          <span id="lastUpdate"></span>
+        </div>
+        <!-- گروه دکمه‌های ورود به ربات و به‌روزرسانی. -->
+        <div class="action-buttons">
+          <!-- لینک ورود به ربات تلگرام؛ target="_blank" آن را در تب جدید باز می‌کند. -->
+          <a href="https://t.me/arzpricekshbot" target="_blank" rel="noopener noreferrer" class="btn-tg">
+            <!-- متن لینک. -->
+            <span>ورود به ربات تلگرام</span>
+            <!-- آیکون لینک. -->
+            <span>✈️</span>
+          </a>
+          <!-- دکمه به‌روزرسانی که app.js برای آن رویداد کلیک می‌سازد. -->
+          <button type="button" class="btn-refresh" id="btnRefresh">
+            <!-- متن دکمه. -->
+            <span>به‌روزرسانی لحظه‌ای</span>
+            <!-- آیکون دکمه. -->
+            <span>🔄</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- نوار تب‌ها برای انتخاب دسته‌های اطلاعات. -->
+    <nav class="tab-strip" id="tabBar" aria-label="بخش‌های قیمت‌نما">
+      <!-- تب فعال اولیه؛ data-tab نام دسته داده در app.js است. -->
+      <button type="button" class="tab-btn active" data-tab="summary">⇄ خلاصه بازار</button>
+      <!-- تب ارزها. -->
+      <button type="button" class="tab-btn" data-tab="currency">💵 ارزها</button>
+      <!-- تب سکه‌ها. -->
+      <button type="button" class="tab-btn" data-tab="coin">🪙 سکه</button>
+      <!-- تب طلا و فلزات. -->
+      <button type="button" class="tab-btn" data-tab="gold">💰 طلا و فلزات</button>
+      <!-- تب خودروها. -->
+      <button type="button" class="tab-btn" data-tab="car">🚗 قیمت خودرو</button>
+      <!-- تب مواردی که کاربر در localStorage نشان‌گذاری کرده. -->
+      <button type="button" class="tab-btn" data-tab="personal">🧩 لیست شخصی</button>
+    </nav>
+
+    <!-- کارت‌های شاخص سریعِ ثابت بالای جدول. -->
+    <section class="ticker-row" aria-label="شاخص‌های سریع">
+      <!-- کارت تتر. -->
+      <div class="ticker-pill up" id="tether pill">
+        <!-- نام تتر. -->
+        <span class="ticker-name">💸 تتر:</span>
+        <!-- قیمت و تغییر روزانه تتر. -->
+        <span><span class="ticker-val" id="ticker-tether"></span><span class="delta-up", id="tether-status"></span></span>
+      </div>
+      <!-- کارت دلار. -->
+      <div class="ticker-pill" id="dollar pill">
+        <!-- نام دلار. -->
+        <span class="ticker-name">💵 دلار:</span>
+        <!-- قیمت و تغییر روزانه دلار. -->
+        <span><span class="ticker-val" id="ticker-dollar"></span><span class="delta-up", id="dollar-status"></span></span>
+      </div>
+      <!-- کارت برجسته سکه امامی. -->
+      <div class="ticker-pill" id="emami pill">
+        <!-- نام سکه امامی. -->
+        <span class="ticker-name">🪙 سکه امامی:</span>
+        <!-- قیمت و تغییر روزانه سکه امامی. -->
+        <span><span class="ticker-val" id="ticker-emami"></span><span class="delta-down", id="emami-status"></span></span>
+      </div>
+      <div class="ticker-pill" id="bahar pill">
+        <!-- نام سکه بهار آزادی. -->
+        <span class="ticker-name">🪙 سکه بهار آزادی:</span>
+        <!-- قیمت و تغییر روزانه سکه بهار آزادی. -->
+        <span><span class="ticker-val" id="ticker-bahar"></span><span class="delta-down", id="bahar-status"></span></span>
+      </div>
+      <!-- کارت طلای ۱۸ عیار. -->
+      <div class="ticker-pill" id="gold pill">
+        <!-- نام طلای ۱۸ عیار. -->
+        <span class="ticker-name">💰 طلای ۱۸ عیار:</span>
+        <!-- قیمت و تغییر روزانه طلا. -->
+        <span><span class="ticker-val" id="ticker-gold"></span><span class="delta-up", id="gold-status"></span></span>
+      </div>
+    </section>
+
+    <!-- کارت اصلیِ جدولِ داده‌ها. -->
+    <main class="main-card">
+      <!-- هدر کارت شامل عنوان و توضیح. -->
+      <div class="card-header">
+        <div>
+          <!-- app.js عنوان تب فعال را داخل این h2 می‌نویسد. -->
+          <h2 id="sectionTitle">⇄ گزارش جامع خلاصه بازار</h2>
+          <!-- app.js توضیح تب فعال را داخل این p می‌نویسد. -->
+          <p id="sectionHint">نرخ روزانه، نوسانات ۲۴ ساعته، سقف و کف بازار و محاسبه حباب</p>
+        </div>
+      </div>
+
+      <!-- app.js جدول داده‌ها را داخل این div می‌سازد. -->
+      <div class="table-wrap" id="tableContainer"></div>
+    </main>
+
+    <!-- فوتر پایانی سایت. -->
+    <footer class="site-footer">
+        <!-- دو دکمهٔ دایره‌ای کنار هم؛ ربات و تلگرام شخصی. -->
+        <div class="footer-actions">
+          <!-- دکمهٔ دایره‌ای ورود به ربات تلگرام. -->
+          <div class="footer-item">
+            <a href="https://t.me/arzpricekshbot" target="_blank" rel="noopener noreferrer"
+              class="telegram-circle" aria-label="ورود به ربات تلگرام قیمت‌نما">
+              <!-- آیکون SVG مخصوص تلگرام؛ شکل موشک کاغذی آن است. -->
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21.8 4.3c-.2-.8-.8-1.1-1.5-.9L3.1 9.7c-1 .4-1 1-.2 1.3l4.4 1.4 1.7 5.3c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.1-2.1 4.3 3.2c.8.4 1.4.2 1.6-.7l2.9-13.2c.2-.7.1-1.2-.2-1.6zM8.1 11.8l10.3-6.5c.5-.3.9-.1.5.2l-8.7 7.8-.3 3.5-1.8-5z"/>
+              </svg>
+            </a>
+            <span class="footer-label">
+                ورود به ربات
+            </span>
+          </div>
+
+          <!-- دکمهٔ دایره‌ای ورود به تلگرام شخصی؛ آیکون آدم دارد. -->
+          <div class="footer-item">
+            <a href="https://t.me/SI_KSH" target="_blank" rel="noopener noreferrer"
+              class="telegram-circle person-circle" aria-label="ورود به تلگرام شخصی">
+              <!-- آیکون SVG آدم. -->
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.2c-3.3 0-9.8 1.7-9.8 5v2.6h19.6v-2.6c0-3.3-6.5-5-9.8-5z"/>
+              </svg>
+            </a>
+            <span class="footer-label">
+              ارتباط با ما
+            </span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- فایل JavaScript را در انتهای body بارگذاری می‌کند تا HTML ابتدا آماده شود. -->
+  <script src="./app.js"></script>
+</body>
+</html>

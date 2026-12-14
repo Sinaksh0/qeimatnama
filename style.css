@@ -1,0 +1,978 @@
+/* متغیرهای رنگی سراسری؛ تغییر یک مقدار اینجا همه جا اثر دارد. */
+:root {
+  /* رنگ زمینه اصلی صفحه. */
+  --bg-main: #090b16;
+  /* رنگ پنل‌های اصلی. */
+  --bg-panel: #101426;
+  /* رنگ پنل‌های جایگزین. */
+  --bg-panel-alt: #141930;
+  /* رنگ پس‌زمینه ردیف هنگام hover. */
+  --bg-row-hover: rgba(99, 102, 241, 0.08);
+  /* رنگ مرزهای ظریف. */
+  --border-subtle: #1e2542;
+  /* رنگ مرز بنفش روشن. */
+  --border-neon: #4f46e5;
+  /* رنگ فیروزه‌ای برای حالت فوکوس. */
+  --border-cyan: #22d3ee;
+  /* رنگ متن اصلی. */
+  --text-main: #f1f5f9;
+  /* رنگ متن کم‌رنگ‌تر. */
+  --text-muted: #94a3b8;
+  /* رنگ اصلی نیلی. */
+  --accent-indigo: #6366f1;
+  /* رنگ بنفش مکمل. */
+  --accent-violet: #8b5cf6;
+  /* رنگ آبی فیروزه‌ای. */
+  --accent-cyan: #38bdf8;
+  /* رنگ سبز موفقیت. */
+  --accent-emerald: #10b981;
+  /* رنگ زرد هشدار یا نشان‌گذاری. */
+  --accent-amber: #fbbf24;
+  /* رنگ صورتی/قرمز برای کاهش. */
+  --accent-rose: #f43f5e;
+}
+
+/* تنظیم‌های پایه همه عناصر. */
+* {
+  /* padding و border در اندازه عرض و ارتفاع عنصر حساب شوند. */
+  box-sizing: border-box;
+  /* حاشیه پیش‌فرض مرورگر را حذف می‌کند. */
+  margin: 0;
+  /* فاصله داخلی پیش‌فرض مرورگر را حذف می‌کند. */
+  padding: 0;
+}
+
+/* استایل کل صفحه. */
+body {
+  /* فونت اصلی را Vazirmatn می‌گذارد و Tahoma را fallback می‌کند. */
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  /* رنگ زمینه ساده. */
+  background-color: var(--bg-main);
+  /* دو نورگرادیان محیطی پشت صفحه می‌سازد. */
+  background-image:
+    radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.14), transparent 35%),
+    radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.08), transparent 40%);
+  /* رنگ متن پیش‌فرض. */
+  color: var(--text-main);
+  /* صفحه حداقل یک ارتفاع کامل نمایشگر باشد. */
+  min-height: 100vh;
+  /* فاصله بیرونی بالا/پایین و چپ/راست. */
+  padding: 20px 16px 40px;
+  /* فاصله بین خطوط را کمی زیاد می‌کند. */
+  line-height: 1.6;
+}
+
+/* محدوده مرکزی محتوای صفحه. */
+.container {
+  /* عرض صفحه از 1240 پیکسل بیشتر نمی‌شود. */
+  max-width: 1240px;
+  /* محدوده را در وسط صفحه قرار می‌دهد. */
+  margin: 0 auto;
+}
+
+/* ================= هدر بالای صفحه ================= */
+/* ردیف هدر اصلی. */
+.top-header {
+  /* عناصر داخل هدر را در یک ردیف Flex قرار می‌دهد. */
+  display: flex;
+  /* برند و کنترل‌ها را دو سر ردیف می‌چسباند. */
+  justify-content: space-between;
+  /* عناصر را از نظر عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* در عرض کم، عناصر به ردیف بعدی منتقل شوند. */
+  flex-wrap: wrap;
+  /* فاصله میان عناصر هدر. */
+  gap: 16px;
+  /* فاصله پایین هدر تا نوار تب‌ها. */
+  margin-bottom: 20px;
+  /* فاصله داخلی هدر. */
+  padding: 12px 6px;
+}
+
+/* گروه آیکون و عنوان برند. */
+.brand-area {
+  /* آیکون و متن را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان آیکون و متن. */
+  gap: 12px;
+}
+
+/* مربع آیکون برند. */
+.brand-icon {
+  /* عرض آیکون. */
+  width: 42px;
+  /* ارتفاع آیکون. */
+  height: 42px;
+  /* گوشه‌های گرد. */
+  border-radius: 10px;
+  /* گرادیان پس‌زمینه آیکون. */
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(56, 189, 248, 0.15));
+  /* مرز آیکون. */
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  /* محتوای آیکون را با Flex وسط‌چین می‌کند. */
+  display: flex;
+  /* وسط‌چینی افقی. */
+  align-items: center;
+  /* وسط‌چینی عمودی. */
+  justify-content: center;
+  /* اندازه ایموجی آیکون. */
+  font-size: 1.35rem;
+  /* رنگ آیکون. */
+  color: var(--accent-cyan);
+  /* نور اطراف آیکون. */
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.25);
+}
+
+/* عنوان اصلی برند. */
+.brand-titles h1 {
+  /* اندازه عنوان. */
+  font-size: 1.45rem;
+  /* ضخامت عنوان. */
+  font-weight: 800;
+  /* رنگ عنوان. */
+  color: #60a5fa;
+  /* فاصله حروف را کمی کم می‌کند. */
+  letter-spacing: -0.3px;
+}
+
+/* توضیح زیر عنوان برند. */
+.brand-titles p {
+  /* اندازه متن توضیح. */
+  font-size: 0.8rem;
+  /* رنگ متن کم‌رنگ. */
+  color: var(--text-muted);
+}
+
+/* ستون وضعیت و دکمه‌ها در هدر. */
+.header-controls {
+  /* عناصر را عمودی کنار هم می‌چیند. */
+  display: flex;
+  /* جهت ستون. */
+  flex-direction: column;
+  /* تمام عناصر را سمت راست قرار می‌دهد. */
+  align-items: flex-end;
+  /* فاصله عمودی میان ردیف وضعیت و دکمه‌ها. */
+  gap: 8px;
+}
+
+/* ردیف وضعیت بازار و ساعت. */
+.status-line {
+  /* وضعیت و ساعت را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان عناصر. */
+  gap: 12px;
+  /* اندازه متن وضعیت. */
+  font-size: 0.78rem;
+  /* رنگ متن وضعیت. */
+  color: var(--text-muted);
+}
+
+/* برچسب بازار زنده. */
+.live-pill {
+  /* متن و نقطه را کنار هم می‌چیند. */
+  display: inline-flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان نقطه و متن. */
+  gap: 6px;
+  /* رنگ متن برچسب. */
+  color: #a5b4fc;
+}
+
+/* نقطه سبز/نیلیِ وضعیت آنلاین. */
+.live-dot {
+  /* عرض نقطه. */
+  width: 8px;
+  /* ارتفاع نقطه. */
+  height: 8px;
+  /* نقطه را کاملاً گرد می‌کند. */
+  border-radius: 50%;
+  /* رنگ نقطه. */
+  background: var(--accent-indigo);
+  /* نور اطراف نقطه. */
+  box-shadow: 0 0 8px var(--accent-indigo);
+}
+
+/* گروه دکمه‌های هدر. */
+.action-buttons {
+  /* دکمه‌ها را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان دکمه‌ها. */
+  gap: 10px;
+  /* در عرض کم به ردیف بعدی منتقل شوند. */
+  flex-wrap: wrap;
+}
+
+/* لینک ورود به ربات تلگرام. */
+.btn-tg {
+  /* متن و آیکون را کنار هم می‌چیند. */
+  display: inline-flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان متن و آیکون. */
+  gap: 8px;
+  /* پس‌زمینه نیمه‌شفاف. */
+  background: rgba(30, 39, 73, 0.85);
+  /* مرز دکمه. */
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  /* رنگ متن. */
+  color: #e0e7ff;
+  /* زیرخط پیش‌فرض لینک را حذف می‌کند. */
+  text-decoration: none;
+  /* فاصله داخلی دکمه. */
+  padding: 7px 14px;
+  /* گوشه‌های گرد. */
+  border-radius: 8px;
+  /* اندازه متن. */
+  font-size: 0.8rem;
+  /* ضخامت متن. */
+  font-weight: 600;
+  /* تغییر رنگ و مرز را نرم می‌کند. */
+  transition: 0.2s;
+}
+
+/* وضعیت hover لینک تلگرام. */
+.btn-tg:hover {
+  /* پس‌زمینه را روشن‌تر می‌کند. */
+  background: rgba(79, 70, 229, 0.35);
+  /* مرز را فیروزه‌ای می‌کند. */
+  border-color: var(--accent-cyan);
+}
+
+/* دکمه به‌روزرسانی. */
+.btn-refresh {
+  /* متن و آیکون را کنار هم می‌چیند. */
+  display: inline-flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان متن و آیکون. */
+  gap: 6px;
+  /* پس‌زمینه دکمه. */
+  background: rgba(16, 20, 38, 0.9);
+  /* مرز دکمه. */
+  border: 1px solid var(--border-subtle);
+  /* رنگ متن. */
+  color: var(--text-main);
+  /* فاصله داخلی. */
+  padding: 7px 14px;
+  /* گوشه‌های گرد. */
+  border-radius: 8px;
+  /* فونت را از body می‌گیرد. */
+  font-family: inherit;
+  /* اندازه متن. */
+  font-size: 0.8rem;
+  /* نشانگر موس را به دست تبدیل می‌کند. */
+  cursor: pointer;
+  /* تغییرات را نرم می‌کند. */
+  transition: 0.2s;
+}
+
+/* وضعیت hover دکمه به‌روزرسانی. */
+.btn-refresh:hover {
+  /* مرز را نیلی می‌کند. */
+  border-color: var(--accent-indigo);
+  /* متن را روشن‌تر می‌کند. */
+  color: #c7d2fe;
+}
+
+/* ================= نوار تب‌های زاویه‌دار ================= */
+/* ردیف تب‌ها. */
+.tab-strip {
+  /* تب‌ها را در یک ردیف Flex می‌چیند. */
+  display: flex;
+  /* تب‌ها را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان تب‌ها. */
+  gap: 8px;
+  /* خط پایین نوار تب‌ها. */
+  border-bottom: 1px solid rgba(99, 102, 241, 0.35);
+  /* فاصله داخلی پایین. */
+  padding-bottom: 8px;
+  /* فاصله پایین نوار تا کارت شاخص‌ها. */
+  margin-bottom: 16px;
+  /* اگر تب‌ها زیاد باشند، اسکرول افقی ایجاد می‌کند. */
+  overflow-x: auto;
+}
+
+/* شکل هر دکمه تب. */
+.tab-btn {
+  /* برای قرار دادن عنصر تزئینی در آینده، مبنا را این دکمه می‌کند. */
+  position: relative;
+  /* پس‌زمینه تب غیرفعال. */
+  background: rgba(16, 20, 38, 0.75);
+  /* مرز تب. */
+  border: 1px solid var(--border-subtle);
+  /* رنگ متن تب غیرفعال. */
+  color: var(--text-muted);
+  /* فاصله داخلی دکمه. */
+  padding: 9px 18px;
+  /* گوشه‌های متفاوت برای ظاهر زاویه‌دار. */
+  border-radius: 10px 4px 10px 4px;
+  /* فونت را از body می‌گیرد. */
+  font-family: inherit;
+  /* اندازه متن تب. */
+  font-size: 0.86rem;
+  /* ضخامت متن تب. */
+  font-weight: 600;
+  /* نشانگر موس را به دست تبدیل می‌کند. */
+  cursor: pointer;
+  /* متن و آیکون را کنار هم می‌چیند. */
+  display: inline-flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان آیکون و متن. */
+  gap: 7px;
+  /* متن تب را به چند خط تقسیم نمی‌کند. */
+  white-space: nowrap;
+  /* همه تغییرات بصری را نرم می‌کند. */
+  transition: all 0.2s ease;
+}
+
+/* وضعیت hover تب غیرفعال. */
+.tab-btn:hover {
+  /* متن را روشن‌تر می‌کند. */
+  color: var(--text-main);
+  /* مرز را روشن‌تر می‌کند. */
+  border-color: rgba(99, 102, 241, 0.5);
+  /* پس‌زمینه را کمی روشن‌تر می‌کند. */
+  background: rgba(30, 39, 73, 0.6);
+}
+
+/* ظاهر تب فعال. */
+.tab-btn.active {
+  /* گرادیان نیلی-فیروزه‌ای برای تب فعال. */
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.45), rgba(56, 189, 248, 0.22));
+  /* مرز تب فعال. */
+  border-color: #6366f1;
+  /* متن تب فعال کاملاً سفید می‌شود. */
+  color: #ffffff;
+  /* نور بیرونی و خط زیرین فیروزه‌ای می‌سازد. */
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.35), inset 0 -2px 0 var(--accent-cyan);
+}
+
+/* ================= نوار کارت‌های شاخص سریع ================= */
+/* شبکه کارت‌های شاخص سریع. */
+.ticker-row {
+  /* کارت‌ها را در شبکه Grid می‌چیند. */
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  /* ستون‌ها حداقل 210px باشند و فضای باقی‌مانده را پر کنند. */
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  /* فاصله میان کارت‌ها. */
+  gap: 10px;
+  /* فاصله پایین شبکه تا کارت اصلی. */
+  padding-bottom: 6px;
+  margin-bottom: 18px;
+
+}
+
+/* شکل هر کارت شاخص. */
+.ticker-pill {
+  /* پس‌زمینه کارت. */
+  background: var(--bg-panel);
+  /* مرز کارت. */
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  /* گوشه‌های گرد. */
+  border-radius: 10px;
+  /* فاصله داخلی کارت. */
+  padding: 10px 14px;
+  /* نام و عدد را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* نام و عدد را در دو سر کارت قرار می‌دهد. */
+  justify-content: space-between;
+  /* فاصله میان نام و عدد. */
+  gap: 8px;
+  /* اندازه متن کارت. */
+  font-size: 0.82rem;
+  /* نور داخلی ظریف. */
+  box-shadow: inset 0 0 12px rgba(99, 102, 241, 0.05);
+  flex: 0 0 auto;
+  min-width: 210px;
+  white-space: nowrap;
+}
+
+.ticker-pill.up {
+  /* مرز کمی روشن‌تر برای کارت پیش‌فرض. */
+  border-color: rgba(106, 241, 99, 0.377);
+
+  box-shadow: 0 0 14px rgba(106, 241, 99, 0.12);
+}
+
+/* کارت شاخص برجسته، مثل سکه امامی. */
+.ticker-pill.down {
+  /* مرز زردی برای برجسته‌کردن. */
+  border-color: rgba(251, 82, 36, 0.55);
+  /* نور زرد اطراف کارت. */
+  box-shadow: 0 0 14px rgba(251, 111, 36, 0.12);
+}
+
+/* نام شاخص داخل کارت. */
+.ticker-name {
+  /* آیکون و نام را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان آیکون و نام. */
+  gap: 6px;
+  /* رنگ نام. */
+  color: #cbd5e1;
+  /* ضخامت نام. */
+  font-weight: 600;
+}
+
+/* عدد شاخص داخل کارت. */
+.ticker-val {
+  font-size: 0.75rem;
+  /* عدد را ضخیم می‌کند. */
+  font-weight: 600;
+  /* عدد را سفید می‌کند. */
+  color: #ffffff;
+}
+
+/* عدد تغییر مثبت. */
+.delta-up {
+  /* رنگ سبز برای رشد. */
+  color: #34d399;
+  /* اندازه متن تغییر. */
+  font-size: 0.75rem;
+  /* ضخامت متن تغییر. */
+  font-weight: 600;
+}
+
+/* عدد تغییر منفی. */
+
+.delta-down {
+  /* رنگ صورتی برای کاهش. */
+
+  color: #fb7185;
+
+  /* اندازه متن تغییر. */
+
+  font-size: 0.75rem;
+
+  /* ضخامت متن تغییر. */
+
+  font-weight: 600;
+}
+
+/* ================= باکس اصلی جدول ================= */
+/* کارت اصلی جدول. */
+.main-card {
+  /* برای عناصر داخلی موقعیت‌گذاری‌شده مبنا می‌شود. */
+  position: relative;
+  /* پس‌زمینه کارت. */
+  background: var(--bg-panel);
+  /* مرز کارت. */
+  border: 1px solid rgba(99, 102, 241, 0.42);
+  /* گوشه‌های گرد. */
+  border-radius: 14px;
+  /* فاصله داخلی کارت. */
+  padding: 20px;
+  /* سایه زیرین و نور بنفش اطراف. */
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 25px rgba(79, 70, 229, 0.12);
+  /* فاصله پایین کارت تا بخش پایینی. */
+  margin-bottom: 16px;
+}
+
+/* هدر عنوان و توضیح کارت. */
+.card-header {
+  /* عنوان و توضیح را در یک ردیف می‌چیند. */
+  display: flex;
+  /* عناصر را در دو سر ردیف قرار می‌دهد. */
+  justify-content: space-between;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* در عرض کم به ردیف بعدی منتقل شوند. */
+  flex-wrap: wrap;
+  /* فاصله میان عناصر. */
+  gap: 10px;
+  /* فاصله پایین هدر تا جدول. */
+  margin-bottom: 16px;
+}
+
+/* عنوان داخل هدر کارت. */
+.card-header h2 {
+  /* اندازه عنوان. */
+  font-size: 1.08rem;
+  /* ضخامت عنوان. */
+  font-weight: 700;
+  /* رنگ عنوان. */
+  color: #e2e8f0;
+  /* آیکون و متن را کنار هم می‌چیند. */
+  display: flex;
+  /* عناصر را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان آیکون و متن. */
+  gap: 8px;
+}
+
+/* توضیح داخل هدر کارت. */
+.card-header p {
+  /* اندازه توضیح. */
+  font-size: 0.78rem;
+  /* رنگ توضیح. */
+  color: var(--text-muted);
+  /* فاصله کوچک بالا. */
+  margin-top: 2px;
+}
+
+/* ظرف اسکرول جدول. */
+.table-wrap {
+  /* عرض ظرف برابر عرض والد باشد. */
+  width: 100%;
+  /* اگر جدول بزرگ‌تر باشد، اسکرول افقی نمایش دهد. */
+  overflow-x: auto;
+  /* گوشه‌های گرد. */
+  border-radius: 10px;
+  /* مرز ظرف. */
+  border: 1px solid var(--border-subtle);
+  /* پس‌زمینه نیمه‌شفاف. */
+  background: rgba(9, 11, 22, 0.45);
+}
+
+/* انیمیشن ورود محتوای تب؛ از پایین و شفاف وارد می‌شود. */
+.tab-content-enter {
+  animation: tabContentIn 0.28s ease-out;
+}
+
+/* مراحل انیمیشن محتوای تب. */
+@keyframes tabContentIn {
+  /* حالت شروع: محتوای تب کمی پایین‌تر و شفاف است. */
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  /* حالت پایان: محتوای تب در جای واقعی و کاملاً دیده می‌شود. */
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* برای کاربران با تنظیم کاهش حرکت، انیمیشن خاموش می‌شود. */
+@media (prefers-reduced-motion: reduce) {
+  .tab-content-enter {
+    animation: none;
+  }
+}
+
+/* جدول اصلی. */
+table {
+  /* جدول تمام عرض ظرف را پر کند. */
+  width: 100%;
+  /* فاصله بین سلول‌ها را حذف می‌کند. */
+  border-collapse: collapse;
+  /* عرض حداقل برای حفظ خوانایی ستون‌ها. */
+  min-width: 760px;
+}
+
+/* سلول‌های عنوان جدول. */
+thead th {
+  /* پس‌زمینه عنوان‌ها. */
+  background: #161c36;
+  /* رنگ متن عنوان‌ها. */
+  color: #cbd5e1;
+  /* اندازه متن عنوان‌ها. */
+  font-size: 0.82rem;
+  /* ضخامت متن عنوان‌ها. */
+  font-weight: 700;
+  /* فاصله داخلی سلول‌ها. */
+  padding: 13px 14px;
+  /* متن را وسط‌چین می‌کند. */
+  text-align: center;
+  /* خط پایین عنوان‌ها. */
+  border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+  /* عنوان‌ها را به چند خط تقسیم نمی‌کند. */
+  white-space: nowrap;
+}
+
+/* سلول‌های بدنه جدول. */
+tbody td {
+  /* فاصله داخلی سلول‌ها. */
+  padding: 12px 14px;
+  /* متن را وسط‌چین می‌کند. */
+  text-align: center;
+  /* اندازه متن ردیف‌ها. */
+  font-size: 0.86rem;
+  /* خط جداکننده ردیف‌ها. */
+  border-bottom: 1px solid rgba(30, 37, 66, 0.75);
+  /* رنگ متن ردیف‌ها. */
+  color: #e2e8f0;
+}
+
+/* وضعیت hover ردیف جدول. */
+tbody tr:hover {
+  /* پس‌زمینه ردیف را روشن‌تر می‌کند. */
+  background: var(--bg-row-hover);
+}
+
+/* حذف خط پایینی آخرین ردیف. */
+tbody tr:last-child td {
+  /* خط زیرین را حذف می‌کند. */
+  border-bottom: none;
+}
+
+/* ستون عنوان آیتم. */
+.col-title {
+  /* عنوان را ضخیم می‌کند. */
+  font-weight: 600;
+  /* رنگ عنوان را روشن می‌کند. */
+  color: #f8fafc;
+}
+
+/* ستون قیمت. */
+.col-price {
+  /* قیمت را ضخیم می‌کند. */
+  font-weight: 700;
+  /* رنگ قیمت را فیروزه‌ای می‌کند. */
+  color: #38bdf8;
+  /* عدد را از متن اطراف جدا می‌کند تا ترتیب درست باشد. */
+  unicode-bidi: isolate;
+}
+
+/* واحد و عدد را با ترتیب ثابت و از چپ به راست نمایش می‌دهد. */
+.price-with-unit {
+  /* دو بخش واحد و عدد را کنار هم می‌چیند. */
+  display: inline-flex;
+  /* واحد را قبل از عدد قرار می‌دهد. */
+  flex-direction: row;
+  /* جهت ثابت چپ‌به‌راست را برای این بخش اعمال می‌کند. */
+  direction: ltr;
+  /* فاصله بین واحد و عدد. */
+  gap: 0.35em;
+  /* ترتیب بصری را با ترتیب DOM هماهنگ می‌کند. */
+  unicode-bidi: isolate;
+}
+
+/* بخش واحد تومان. */
+.price-unit {
+  /* واحد را در سمت چپ نگه می‌دارد. */
+  order: 0;
+}
+
+/* بخش عدد قیمت. */
+.price-number {
+  /* عدد را در سمت راست واحد نگه می‌دارد. */
+  order: 1;
+}
+
+/* ستون‌های عددی دیگر. */
+.col-num {
+  /* جهت متن را چپ‌به‌راست می‌کند. */
+  direction: ltr;
+  /* عدد را از متن اطراف جدا می‌کند. */
+  unicode-bidi: isolate;
+  /* رنگ عدد را کم‌رنگ‌تر می‌کند. */
+  color: #cbd5e1;
+}
+
+/* دکمه نشان‌گذاری در هر ردیف. */
+.btn-bookmark {
+  /* پس‌زمینه شفاف/خیلی کم‌رنگ. */
+  background: rgba(255, 255, 255, 0.03);
+  /* مرز دکمه. */
+  border: 1px solid #2a3356;
+  /* رنگ متن غیرفعال. */
+  color: #94a3b8;
+  /* فاصله داخلی دکمه. */
+  padding: 5px 12px;
+  /* گوشه‌های گرد. */
+  border-radius: 6px;
+  /* فونت را از body می‌گیرد. */
+  font-family: inherit;
+  /* اندازه متن دکمه. */
+  font-size: 0.76rem;
+  /* نشانگر موس را به دست تبدیل می‌کند. */
+  cursor: pointer;
+  /* تغییرات را نرم می‌کند. */
+  transition: 0.18s;
+  /* عرض حداقل برای یکدست بودن دکمه‌ها. */
+  min-width: 78px;
+}
+
+/* وضعیت hover دکمه نشان‌گذاری. */
+.btn-bookmark:hover {
+  /* مرز را نیلی می‌کند. */
+  border-color: var(--accent-indigo);
+  /* متن را سفید می‌کند. */
+  color: #ffffff;
+}
+
+/* دکمه نشان‌گذاری‌شده. */
+.btn-bookmark.saved {
+  /* پس‌زمینه زردی نیمه‌شفاف. */
+  background: rgba(251, 191, 36, 0.14);
+  /* مرز زردی. */
+  border-color: rgba(251, 191, 36, 0.65);
+  /* متن زردی. */
+  color: var(--accent-amber);
+  /* متن را ضخیم می‌کند. */
+  font-weight: 700;
+}
+
+/* تغییر چیدمان برای صفحه‌های کوچک. */
+@media (max-width: 768px) {
+  /* کارت‌های پایینی زیر هم قرار گیرند. */
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+  /* کنترل‌های هدر از راست شروع شوند. */
+  .header-controls {
+    align-items: flex-start;
+  }
+}
+
+/* پیام خالی بودن لیست شخصی. */
+.empty-msg {
+  /* متن را وسط‌چین می‌کند. */
+  text-align: center;
+  /* فاصله داخلی پیام. */
+  padding: 36px 16px;
+  /* رنگ متن پیام. */
+  color: var(--text-muted);
+  /* اندازه متن پیام. */
+  font-size: 0.9rem;
+}
+
+/* فوتر پایانی صفحه. */
+.site-footer {
+  /* فاصله بالا و پایین فوتر را تعیین می‌کند. */
+  padding: 28px 0 12px;
+}
+
+/* دو دکمه فوتر را کنار هم و وسط‌چین قرار می‌دهد. */
+.footer-actions {
+  /* دکمه‌ها را در یک ردیف می‌چیند. */
+  display: flex;
+  /* دکمه‌ها را افقی وسط‌چین می‌کند. */
+  justify-content: center;
+  /* دکمه‌ها را عمودی وسط‌چین می‌کند. */
+  align-items: center;
+  /* فاصله میان دکمه‌ها. */
+  gap: 14px;
+}
+
+.footer-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-label {
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+
+/* دکمه دایره‌ای تلگرام. */
+.telegram-circle {
+  /* دکمه را به مربع ثابت تبدیل می‌کند. */
+  width: 54px;
+  height: 54px;
+  /* آیکون را وسط دکمه قرار می‌دهد. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* دکمه را کاملاً دایره‌ای می‌کند. */
+  border-radius: 50%;
+  /* پس‌زمینه آبی تلگرام. */
+  background: #229ed9;
+  /* رنگ آیکون. */
+  color: #ffffff;
+  /* زیرخط لینک را حذف می‌کند. */
+  text-decoration: none;
+  /* اندازه آیکون. */
+  font-size: 1.55rem;
+  /* نور اطراف دکمه. */
+  box-shadow: 0 0 18px rgba(34, 158, 217, 0.35);
+  /* تغییرات hover را نرم می‌کند. */
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* اندازه و رنگ آیکون SVG تلگرام. */
+.telegram-circle svg {
+  /* عرض آیکون را متناسب با دکمه می‌کند. */
+  width: 30px;
+  /* ارتفاع آیکون را متناسب با دکمه می‌کند. */
+  height: 30px;
+  /* آیکون را سفید می‌کند. */
+  fill: currentColor;
+}
+
+/* دکمه تلگرام شخصی با رنگ متفاوت. */
+.person-circle {
+  /* رنگ بنفش برای تشخیص تلگرام شخصی. */
+  background: #8b5cf6;
+  /* نور بنفش اطراف دکمه. */
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+}
+
+/* وضعیت hover دکمه تلگرام. */
+.telegram-circle:hover {
+  /* دکمه را کمی بزرگ‌تر می‌کند. */
+  transform: translateY(-2px) scale(1.05);
+  /* نور اطراف را بیشتر می‌کند. */
+  box-shadow: 0 0 24px rgba(34, 158, 217, 0.55);
+  /* پس‌زمینه را کمی روشن‌تر می‌کند. */
+  background: #32b5ec;
+}
+
+/* وضعیت hover دکمه تلگرام شخصی. */
+.person-circle:hover {
+  /* پس‌زمینه بنفش روشن‌تر. */
+  background: #a78bfa;
+  /* نور بنفش بیشتر. */
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.55);
+}
+
+/* ================= صفحه لودینگ حرفه‌ای ================= */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(99, 102, 241, 0.2), transparent 55%),
+    rgba(9, 11, 22, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+/* وقتی داده لود شد، با این کلاس محو و غیرقابل کلیک می‌شود */
+.loading-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-box {
+  width: 100%;
+  max-width: 350px;
+  padding: 32px 28px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(155deg, rgba(20, 25, 48, 0.94), rgba(16, 20, 38, 0.94));
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(79, 70, 229, 0.22);
+}
+
+.loader-orbit {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+}
+
+.outer-ring {
+  inset: 0;
+  border-top-color: var(--accent-cyan);
+  border-right-color: var(--accent-indigo);
+  animation: loaderSpinCW 1.15s linear infinite;
+}
+
+.inner-ring {
+  inset: 9px;
+  border-bottom-color: var(--accent-violet);
+  border-left-color: #60a5fa;
+  animation: loaderSpinCCW 1.75s linear infinite;
+}
+
+.loader-center-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+  animation: loaderPulse 1.6s ease-in-out infinite;
+}
+
+.loader-brand {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #60a5fa;
+  margin-bottom: 6px;
+}
+
+.loader-status {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.loader-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(30, 37, 66, 0.95);
+}
+
+.loader-progress-bar {
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-indigo), var(--accent-cyan));
+  animation: loaderBarMove 1.35s ease-in-out infinite;
+}
+
+/* حالت لودینگ دکمه به‌روزرسانی هنگام رفرش‌های بعدی */
+.btn-refresh.is-syncing {
+  opacity: 0.75;
+  pointer-events: none;
+  border-color: var(--accent-cyan);
+}
+
+.btn-refresh.is-syncing span:last-child {
+  display: inline-block;
+  animation: loaderSpinCW 0.8s linear infinite;
+}
+
+.table-wrap.is-syncing {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes loaderSpinCW {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loaderSpinCCW {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes loaderPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes loaderBarMove {
+  0% { transform: translateX(140%); }
+  100% { transform: translateX(-240%); }
+}
