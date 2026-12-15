@@ -1,11 +1,10 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
-const prices = "https://raw.githubusercontent.com/Sinaksh0/warp-config/refs/heads/main/prices.json"
 
 const MARKET_DATA = {};
 
 const TAB_INFO = {
-    summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته، سقف و کف بازار و محاسبه حباب" },
+    summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته و محاسبه حباب" },
     currency: { title: "💵 نرخ روز ارزها", hint: "نرخ فروش به تومان و نسبت برابری با دلار آمریکا" },
     coin: { title: "🪙 بازار سکه", hint: "قیمت فعلی و حباب سکه‌ها" },
     gold: { title: "💰 بازار طلا و فلزات", hint: "نرخ طلای ۱۸ عیار، انس جهانی طلا و نقره" },
@@ -36,17 +35,6 @@ let isFirstLoad = true;
 
 async function load_price() {
     const response = await fetch(MAIN_API);
-
-    if (!response.ok) {
-        throw new Error("پاسخ نامعتبر از سرور: " + response.status);
-    }
-    
-    const data = await response.json();
-    return data
-}
-
-async function load_data() {
-    const response = await fetch(prices);
 
     if (!response.ok) {
         throw new Error("پاسخ نامعتبر از سرور: " + response.status);
@@ -116,7 +104,7 @@ function mapItem(item) {
             id: item.code,
             icon: getIconBySlug(item.code),
             title: item.name_persian,
-            price: item.sell_price.value,
+            price: item.sell_price.value || "-",
             rate: item.usd_rate.value,
             bubble: "—",
             percentage: item.sell_price.change_percentage,
@@ -128,7 +116,6 @@ function mapItem(item) {
 
 async function prepare_data () {
     const data = await load_price()
-    const data_price = await load_data()
 
     if (data) {
         const goldItems = data?.gold_prices?.items;
@@ -182,6 +169,7 @@ function updateTickers() {
         const item = MARKET_DATA.summary.find(entry => entry.id === itemId);
 
         if (!element || !item || !status || !pill) return;
+        
         status.classList.remove("delta-up", "delta-down");
         pill.classList.remove("up", "down");
         element.textContent = formatPrice(item.price, item.isUSD, true);
@@ -272,7 +260,7 @@ function renderTable() {
             <tr>
                 <th>نماد</th>
                 <th>عنوان</th>
-                <th>💵 نرخ فروش (تومان)</th>
+                <th>💵 نرخ فروش</th>
                 <th>📊 نسبت به دلار</th>
                 <th>⭐ نشان‌گذاری</th>
             </tr>
