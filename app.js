@@ -1,35 +1,17 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
+const prices = "https://raw.githubusercontent.com/Sinaksh0/warp-config/refs/heads/main/prices.json"
 
 const MARKET_DATA = {};
 
-// عنوان و توضیح هر تب در این شیء نگهداری می‌شود.
 const TAB_INFO = {
-  // اطلاعات تب خلاصه.
-  summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته، سقف و کف بازار و محاسبه حباب" },
-  // اطلاعات تب ارزها.
-  currency: { title: "💵 نرخ روز ارزها", hint: "نرخ فروش به تومان و نسبت برابری با دلار آمریکا" },
-  // اطلاعات تب سکه‌ها.
-  coin: { title: "🪙 بازار سکه", hint: "قیمت فعلی و حباب سکه‌ها" },
-  // اطلاعات تب طلا.
-  gold: { title: "💰 بازار طلا و فلزات", hint: "نرخ طلای ۱۸ عیار، انس جهانی طلا و نقره" },
-  // اطلاعات تب خودرو.
-  car: { title: "🚗 قیمت روز خودرو", hint: "جدول قیمت خودروهای داخلی و وارداتی" },
-  // اطلاعات تب لیست شخصی.
-  personal: { title: "🧩 فهرست شخصی شما", hint: "آیتم‌های نشان‌گذاری شده در مرورگر شما" }
+    summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته، سقف و کف بازار و محاسبه حباب" },
+    currency: { title: "💵 نرخ روز ارزها", hint: "نرخ فروش به تومان و نسبت برابری با دلار آمریکا" },
+    coin: { title: "🪙 بازار سکه", hint: "قیمت فعلی و حباب سکه‌ها" },
+    gold: { title: "💰 بازار طلا و فلزات", hint: "نرخ طلای ۱۸ عیار، انس جهانی طلا و نقره" },
+    car: { title: "🚗 قیمت روز خودرو", hint: "قیمت خودروهای داخلی و وارداتی" },
+    personal: { title: "🧩 فهرست شخصی شما", hint: "آیتم‌های نشان‌گذاری شده در مرورگر شما" }
 };
-
-// تب فعال را در ابتدا روی خلاصه بازار قرار می‌دهد.
-let activeTab = "summary";
-// لیست آیتم‌های نشان‌گذاری‌شده را از localStorage می‌خواند؛ اگر چیزی ذخیره نشده، سه مورد پیش‌فرض را می‌گیرد.
-let savedIds = JSON.parse(localStorage.getItem("qeimatnama_indigo_favs") || '[]');
-
-// عنصر محل ساخت جدول را برای استفاده بعدی در متغیر نگه می‌دارد.
-const tableContainer = document.getElementById("tableContainer");
-// عنصر عنوان بخش را نگه می‌دارد.
-const sectionTitle = document.getElementById("sectionTitle");
-// عنصر توضیح بخش را نگه می‌دارد.
-const sectionHint = document.getElementById("sectionHint");
 
 const TICKER_ITEMS = [
     { elementId: "ticker-tether", itemId: "usdt", statusId: "tether-status", pillId: "tether pill" },
@@ -39,7 +21,59 @@ const TICKER_ITEMS = [
     { elementId: "ticker-gold", itemId: "18ayar", statusId: "gold-status", pillId: "gold pill" }
 ];
 
+let activeTab = localStorage.getItem("set_tab") || "summary";
+
+let savedIds = JSON.parse(localStorage.getItem("qeimatnama_indigo_favs") || '[]');
+
+const tableContainer = document.getElementById("tableContainer");
+const sectionTitle = document.getElementById("sectionTitle");
+const sectionHint = document.getElementById("sectionHint");
+const pageLoader = document.getElementById("pageLoader");
+const loaderStatus = document.getElementById("loaderStatus");
+const btnRefresh = document.getElementById("btnRefresh");
+let isFirstLoad = true;
+
+
+async function load_price() {
+    const response = await fetch(MAIN_API);
+
+    if (!response.ok) {
+        throw new Error("پاسخ نامعتبر از سرور: " + response.status);
+    }
+    
+    const data = await response.json();
+    return data
+}
+
+async function load_data() {
+    const response = await fetch(prices);
+
+    if (!response.ok) {
+        throw new Error("پاسخ نامعتبر از سرور: " + response.status);
+    }
+    
+    const data = await response.json();
+    return data
+}
+
 function getIconBySlug(slug) {
+    const currencyIcons = {
+        usd: "🇺🇸",
+        eur: "🇪🇺",
+        cad: "🇨🇦",
+        aed: "🇦🇪",
+        try: "🇹🇷",
+        gbp: "🇬🇧",
+        iqd: "🇮🇶",
+        omr: "🇴🇲",
+        sar: "🇸🇦",
+        afn: "🇦🇫"
+    };
+
+    if (currencyIcons[slug]) {
+        return currencyIcons[slug];
+    }
+
     if (slug.includes("sekkeh") || slug.includes("bahar") || slug.includes("nim") || slug.includes("rob")) {
         return "🪙";
     }
@@ -92,29 +126,19 @@ function mapItem(item) {
     }
 }
 
-async function load_price() {
-    const response = await fetch(MAIN_API);
-
-    if (!response.ok) {
-        throw new Error("پاسخ نامعتبر از سرور: " + response.status);
-    }
-    
-    const data = await response.json();
-    return data
-}
-
 async function prepare_data () {
     const data = await load_price()
+    const data_price = await load_data()
+
     if (data) {
         const goldItems = data?.gold_prices?.items;
         const currency = data?.currency_prices?.items;
         const tether = data?.crypto_prices?.items?.find(item => item.slug === "usdt");
 
         if (Array.isArray(goldItems)) {
-        const gold_convert = goldItems.map(mapItem);
-
-        MARKET_DATA.gold = gold_convert.filter(i => ["18ayar", "abshodeh", "usd_xau", "xag"].includes(i.id));
-        MARKET_DATA.coin = gold_convert.filter(i => ["sekkeh", "bahar", "nim", "rob"].includes(i.id));
+            const gold_convert = goldItems.map(mapItem);
+            MARKET_DATA.gold = gold_convert.filter(i => ["18ayar", "abshodeh", "usd_xau", "xag"].includes(i.id));
+            MARKET_DATA.coin = gold_convert.filter(i => ["sekkeh", "bahar", "nim", "rob"].includes(i.id));
         }
 
         if (Array.isArray(currency)) {
@@ -137,22 +161,19 @@ async function prepare_data () {
     animateTabContent();
 }
 
-// عدد را برای نمایش فارسی/انگلیسی قالب‌بندی می‌کند.
 function formatPrice(val, isUSD, includeUnit = true) {
-    // اگر ورودی عدد نباشد، همان مقدار را بدون تغییر برمی‌گرداند.
     if (typeof val !== "number") return val;
-    // برای آیتم‌های دلاری، علامت دلار و دقیقاً دو رقم اعشار می‌سازد.
+
     if (isUSD) return `$${val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    // عدد را با جداکننده هزارگان انگلیسی قالب‌بندی می‌کند.
+
     const numStr = val.toLocaleString("en-US");
-    // واحد و عدد را جدا می‌کند تا جهت RTL ترتیب آن‌ها را عوض نکند.
+
     if (!includeUnit) return numStr;
 
     return includeUnit
         ? `${numStr} تومان` : numStr;
 }
 
-// همه کارت‌های تیکر را از همان آرایه summary به‌روز می‌کند.
 function updateTickers() {
     TICKER_ITEMS.forEach(({ elementId, itemId, statusId, pillId }) => {
         const element = document.getElementById(elementId);
@@ -179,59 +200,50 @@ function updateTickers() {
     });
 }
 
-// آیتم را به لیست شخصی اضافه یا از آن حذف می‌کند.
 function toggleSave(id) {
-    // اگر id قبلاً در لیست باشد، آن را حذف می‌کند.
+
     if (savedIds.includes(id)) {
         savedIds = savedIds.filter(item => item !== id);
-    } else {
-        // اگر id وجود نداشته باشد، آن را به انتهای لیست اضافه می‌کند.
+    } 
+    else 
+    {
         savedIds.push(id);
     }
-    // لیست تازه را در localStorage ذخیره می‌کند تا بعد از رفرش باقی بماند.
+
     localStorage.setItem("qeimatnama_indigo_favs", JSON.stringify(savedIds));
-    // جدول را دوباره می‌سازد تا وضعیت دکمه‌ها به‌روز شود.
     renderTable();
 }
 
-// دکمه نشان‌گذاری هر ردیف را می‌سازد.
+
 function bookmarkButton(id) {
-    // بررسی می‌کند آیا این آیتم در لیست شخصی هست یا نه.
+
     const isSaved = savedIds.includes(id);
-    // کلاس saved و متن دکمه را بر اساس وضعیت انتخاب تنظیم می‌کند.
     return `<button type="button" class="btn-bookmark ${isSaved ? "saved" : ""}" data-id="${id}">${isSaved ? "★ در لیست" : "☆ افزودن"}</button>`;
 }
 
-// عنوان، توضیح و جدول تب فعال را می‌سازد.
+
 function renderTable() {
-    // عنوان تب فعال را در هدر کارت قرار می‌دهد.
+
     sectionTitle.textContent = TAB_INFO[activeTab].title;
-    // توضیح تب فعال را در زیرعنوان قرار می‌دهد.
     sectionHint.textContent = TAB_INFO[activeTab].hint;
 
-    // اگر تب فعال «لیست شخصی» باشد، فقط آیتم‌های ذخیره‌شده را نمایش می‌دهد.
     if (activeTab === "personal") {
-        // تمام آرایه‌های داده را کنار هم قرار می‌دهد.
         const merged = [...MARKET_DATA.summary, ...MARKET_DATA.currency, ...MARKET_DATA.coin, ...MARKET_DATA.gold];
-        // آیتم‌های تکراری را بر اساس id حذف می‌کند.
         const unique = Array.from(new Map(merged.map(item => [item.id, item])).values());
-        // فقط آیتم‌هایی را نگه می‌دارد که id آن‌ها در savedIds باشد.
         const list = unique.filter(item => savedIds.includes(item.id));
 
-        // اگر لیست شخصی خالی باشد، پیام راهنما نمایش می‌دهد.
         if (!list.length) {
         tableContainer.innerHTML = `<div class="empty-msg">هنوز موردی در لیست شخصی ذخیره نشده است. از تب‌های دیگر روی «☆ افزودن» کلیک کنید.</div>`;
         return;
         }
 
-        // جدول لیست شخصی را با عنوان، قیمت و دکمه نشان‌گذاری می‌سازد.
         tableContainer.innerHTML = `
         <table bordered striped compact>
             <thead>
             <tr>
                 <th>نماد</th>
                 <th>عنوان</th>
-                <th>💵 نرخ فروش</th>
+                <th>💵 نرخ فروش (تومان)</th>
                 <th>⭐ نشان‌گذاری</th>
             </tr>
             </thead>
@@ -247,14 +259,12 @@ function renderTable() {
             </tbody>
         </table>
         `;
-        // از ادامه تابع خارج می‌شود تا جدول معمولی ساخته نشود.
+
         return;
     }
 
-    // آرایه داده‌های تب فعلی را می‌گیرد؛ اگر تب نامعتبر بود آرایه خالی می‌گیرد.
     const rows = MARKET_DATA[activeTab] || [];
 
-    // برای تب ارزها، ستون «نسبت به دلار» اضافه می‌شود.
     if (activeTab === "currency") {
         tableContainer.innerHTML = `
         <table bordered striped compact>
@@ -262,7 +272,7 @@ function renderTable() {
             <tr>
                 <th>نماد</th>
                 <th>عنوان</th>
-                <th>💵 نرخ فروش</th>
+                <th>💵 نرخ فروش (تومان)</th>
                 <th>📊 نسبت به دلار</th>
                 <th>⭐ نشان‌گذاری</th>
             </tr>
@@ -272,19 +282,18 @@ function renderTable() {
                 <tr>
                 <td class="col-symbol">${r.icon}</td>
                 <td class="col-title">${r.title}</td>
-                <td class="col-price">${formatPrice(r.price, r.isUSD, true)}</td>
-                <td class="col-num">${r.rate}</td>
+                <td class="col-price">${formatPrice(r.price, r.isUSD, false)}</td>
+                <td class="col-num">$${r.rate}</td>
                 <td>${bookmarkButton(r.id)}</td>
                 </tr>
             `).join("")}
             </tbody>
         </table>
         `;
-        // از ادامه تابع خارج می‌شود تا جدول عمومی ساخته نشود.
+
         return;
     }
 
-    // برای تب خودرو، ستون‌های بیشینه، کمینه و نوع خودرو اضافه می‌شود.
     if (activeTab === "car") {
         if(!MARKET_DATA.car) {
             tableContainer.innerHTML = `<div class="empty-msg">به زودی لیست خودرو ها در دسترس قرار خواهد گرفت</div>`;
@@ -306,7 +315,7 @@ function renderTable() {
                 <tr>
                 <td class="col-symbol">${r.icon}</td>
                 <td class="col-title">${r.title}</td>
-                <td class="col-price">${formatPrice(r.price, r.isUSD, true)}</td>
+                <td class="col-price">${formatPrice(r.price, r.isUSD, false)}</td>
                 <td>${r.bubble}</td>
                 <td>${bookmarkButton(r.id)}</td>
                 </tr>
@@ -314,19 +323,18 @@ function renderTable() {
             </tbody>
         </table>
         `;
-        // از ادامه تابع خارج می‌شود تا جدول عمومی ساخته نشود.
+
         return;
     }
 
-    // جدول عمومی برای تب‌های خلاصه، سکه و طلا.
     tableContainer.innerHTML = `
         <table bordered striped compact>
         <thead>
             <tr>
             <th>نماد</th>
             <th>عنوان</th>
-            <th>💵 نرخ فروش</th>
-            <th>🫧 حباب قیمتی</th>
+            <th>💵 نرخ فروش (تومان)</th>
+            <th>🫧 حباب قیمتی (تومان)</th>
             <th>⭐ نشان‌گذاری</th>
             </tr>
         </thead>
@@ -335,14 +343,91 @@ function renderTable() {
             <tr>
                 <td class="col-symbol">${r.icon}</td>
                 <td class="col-title">${r.title}</td>
-                <td class="col-price">${formatPrice(r.price, r.isUSD, true)}</td>
-                <td class="col-num">${typeof r.bubble === "number" ? formatPrice(r.bubble, r.isUSD, true) : r.bubble}</td>
+                <td class="col-price">${formatPrice(r.price, r.isUSD, false)}</td>
+                <td class="col-num">${typeof r.bubble === "number" ? formatPrice(r.bubble, r.isUSD, false) : r.bubble}</td>
                 <td>${bookmarkButton(r.id)}</td>
             </tr>
             `).join("")}
         </tbody>
         </table>
     `;
+}
+
+function hideLoader() {
+    if (!pageLoader) return;
+    pageLoader.classList.add("is-hidden");
+}
+
+async function refreshData() {
+    btnRefresh.classList.add("is-syncing");
+    if (!isFirstLoad) {
+        tableContainer.classList.add("is-syncing");
+    }
+
+    try {
+        await prepare_data();
+    } 
+    catch (err) 
+    {
+        console.error("خطا در بارگذاری داده‌ها:", err);
+        if (loaderStatus) {
+            loaderStatus.textContent = "خطا در ارتباط با سرور؛ لطفاً دوباره تلاش کنید.";
+        }
+        tableContainer.innerHTML = `<div class="empty-msg">خطا در بارگذاری داده‌ها. لطفاً اتصال اینترنت را بررسی کرده و دکمه به‌روزرسانی را بزنید.</div>`;
+    } 
+    finally 
+    {
+        btnRefresh.classList.remove("is-syncing");
+        tableContainer.classList.remove("is-syncing");
+
+        if (isFirstLoad) {
+            isFirstLoad = false;
+            setTimeout(hideLoader, 200);
+        }
+    }
+}
+
+if (activeTab === "summary")
+{
+    const summaryactive = document.querySelector(".tab-btn[data-tab='summary']");
+    if (summaryactive) {
+        summaryactive.classList.add("active");
+    }
+}
+else if (activeTab === "currency")
+{
+    const currencyactive = document.querySelector(".tab-btn[data-tab='currency']");
+    if (currencyactive) {
+        currencyactive.classList.add("active");
+    }
+}
+else if (activeTab === "coin")
+{
+    const coinactive = document.querySelector(".tab-btn[data-tab='coin']");
+    if (coinactive) {
+        coinactive.classList.add("active");
+    }
+}
+else if (activeTab === "gold")
+{
+    const goldactive = document.querySelector(".tab-btn[data-tab='gold']");
+    if (goldactive) {
+        goldactive.classList.add("active");
+    }
+}
+else if (activeTab === "car")
+{
+    const caractive = document.querySelector(".tab-btn[data-tab='car']");
+    if (caractive) {
+        caractive.classList.add("active");
+    }
+}
+else if (activeTab === "personal")
+{
+    const personalactive = document.querySelector(".tab-btn[data-tab='personal']");
+    if (personalactive) {
+        personalactive.classList.add("active");
+    }
 }
 
 // تفویض رویداد برای دکمه‌های نشان‌گذاری داخل جدول.
@@ -364,9 +449,9 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.add("active");
         // نام تب انتخاب‌شده را در activeTab ذخیره می‌کند.
         activeTab = btn.dataset.tab;
-        // جدول و عنوان جدید را می‌سازد.
+        localStorage.setItem("set_tab", activeTab);
+
         renderTable();
-        // انیمیشن ورود محتوای جدید را دوباره اجرا می‌کند.
         animateTabContent();
     });
 });
@@ -391,45 +476,7 @@ function refreshSimulation() {
     document.getElementById("lastUpdate").textContent = `🕒 آخرین به‌روزرسانی: ${timeStr}`;
 }
 
-const pageLoader = document.getElementById("pageLoader");
-const loaderStatus = document.getElementById("loaderStatus");
-const btnRefresh = document.getElementById("btnRefresh");
-let isFirstLoad = true;
-
-function hideLoader() {
-    if (!pageLoader) return;
-    pageLoader.classList.add("is-hidden");
-}
-
-// بارگذاری داده‌ها و مدیریت وضعیت لودینگ و خطا
-async function refreshData() {
-    btnRefresh.classList.add("is-syncing");
-    if (!isFirstLoad) {
-        tableContainer.classList.add("is-syncing");
-    }
-
-    try {
-        await prepare_data();
-    } catch (err) {
-        console.error("خطا در بارگذاری داده‌ها:", err);
-        if (loaderStatus) {
-            loaderStatus.textContent = "خطا در ارتباط با سرور؛ لطفاً دوباره تلاش کنید.";
-        }
-        tableContainer.innerHTML = `<div class="empty-msg">خطا در بارگذاری داده‌ها. لطفاً اتصال اینترنت را بررسی کرده و دکمه به‌روزرسانی را بزنید.</div>`;
-    } finally {
-        btnRefresh.classList.remove("is-syncing");
-        tableContainer.classList.remove("is-syncing");
-
-        if (isFirstLoad) {
-            isFirstLoad = false;
-            setTimeout(hideLoader, 280);
-        }
-    }
-}
-
-// با کلیک روی دکمه به‌روزرسانی، داده‌ها دوباره دریافت می‌شوند.
 btnRefresh.addEventListener("click", refreshData);
 
 animateTabContent();
-// دریافت داده‌های زنده همراه با لودینگ اولیه
 refreshData();

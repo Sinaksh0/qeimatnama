@@ -616,6 +616,17 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
+/* ستون آیکون‌ها؛ فونت ایموجی پرچم‌ها را به‌درستی نمایش می‌دهد. */
+.col-symbol {
+  /* فونت‌های ایموجی سیستم را اولویت می‌دهد. */
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+  /* آیکون‌ها را به‌صورت emoji و نه متن معمولی نمایش می‌دهد. */
+  font-variant-emoji: emoji;
+  /* پرچم‌های دوحرفی را از چپ به راست جدا می‌کند. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* ستون عنوان آیتم. */
 .col-title {
   /* عنوان را ضخیم می‌کند. */
