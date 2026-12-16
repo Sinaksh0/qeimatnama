@@ -1,7 +1,7 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
-const MARKET_DATA = {};
+const MARKET_DATA = { car: {} };
 
 const TAB_INFO = {
     summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته و محاسبه حباب" },
@@ -82,11 +82,11 @@ async function load_price() {
     if (!response.ok) {
         throw new Error("پاسخ نامعتبر از سرور: " + response.status);
     }
-    
+
     const data = await response.json();
     return data
 }
-    
+
 async function load_car_price(method_brand) {
     const response = await fetch(`${CAR_API}/${method_brand}`);
     if (!response.ok) {
@@ -261,7 +261,7 @@ function updateTickers() {
         const item = MARKET_DATA.summary.find(entry => entry.id === itemId);
 
         if (!element || !item || !status || !pill) return;
-        
+
         status.classList.remove("delta-up", "delta-down");
         pill.classList.remove("up", "down");
         element.textContent = formatPrice(item.price, item.isUSD, true);
@@ -271,7 +271,7 @@ function updateTickers() {
             status.classList.add("delta-up");
             pill.classList.add("up")
         } 
-        
+
         else if (item.sign === "-") {
             status.textContent = ` [${item.percentage}٪ ▼]`;
             status.classList.add("delta-down");
@@ -531,7 +531,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
         activeTab = btn.dataset.tab;
         localStorage.setItem("set_tab", activeTab);
-        
+
         if (activeTab === "car") {
             carNavSection.classList.remove("hidden");
         }
