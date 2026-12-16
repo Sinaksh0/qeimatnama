@@ -61,7 +61,9 @@
             <!-- متن لینک. -->
             <span>ورود به ربات تلگرام</span>
             <!-- آیکون لینک. -->
-            <span>✈️</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21.8 4.3c-.2-.8-.8-1.1-1.5-.9L3.1 9.7c-1 .4-1 1-.2 1.3l4.4 1.4 1.7 5.3c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.1-2.1 4.3 3.2c.8.4 1.4.2 1.6-.7l2.9-13.2c.2-.7.1-1.2-.2-1.6zM8.1 11.8l10.3-6.5c.5-.3.9-.1.5.2l-8.7 7.8-.3 3.5-1.8-5z"/>
+            </svg>
           </a>
           <button type="button" class="btn-refresh" id="btnRefresh">
             <!-- متن دکمه. -->
@@ -86,30 +88,29 @@
 
       <div class="ticker-pill" id="tether pill">
         <span class="ticker-name">💸 تتر:</span>
-        <span><span class="ticker-val" id="ticker-tether"></span><span class="delta-up", id="tether-status"></span></span>
+        <span><span class="ticker-val" id="ticker-tether"></span><span id="tether-status"></span></span>
       </div>
 
       <div class="ticker-pill" id="dollar pill">
         <span class="ticker-name">💵 دلار:</span>
-        <span><span class="ticker-val" id="ticker-dollar"></span><span class="delta-up", id="dollar-status"></span></span>
+        <span><span class="ticker-val" id="ticker-dollar"></span><span id="dollar-status"></span></span>
       </div>
 
       <div class="ticker-pill" id="emami pill">
         <span class="ticker-name">🪙 امامی:</span>
-        <span><span class="ticker-val" id="ticker-emami"></span><span class="delta-down", id="emami-status"></span></span>
+        <span><span class="ticker-val" id="ticker-emami"></span><span id="emami-status"></span></span>
       </div>
 
       <div class="ticker-pill" id="bahar pill">
         <span class="ticker-name">🪙 بهار آزادی:</span>
-        <span><span class="ticker-val" id="ticker-bahar"></span><span class="delta-down", id="bahar-status"></span></span>
+        <span><span class="ticker-val" id="ticker-bahar"></span><span id="bahar-status"></span></span>
       </div>
 
       <div class="ticker-pill" id="gold pill">
         <span class="ticker-name">💰 طلا ۱۸ عیار:</span>
-        <span><span class="ticker-val" id="ticker-gold"></span><span class="delta-up", id="gold-status"></span></span>
+        <span><span class="ticker-val" id="ticker-gold"></span><span id="gold-status"></span></span>
       </div>
     </section>
-
 
     <main class="main-card">
 
@@ -120,6 +121,19 @@
         </div>
       </div>
 
+      <section class="car-nav-section hidden" id="carNavSection" dir="rtl" aria-label="دسته بندی خودرو">
+        <div class="car-type-nav" role="tablist">
+          <button type="button" class="car-type-btn active" data-car-type="dakheli">
+            <span>🏭 خودرو داخلی</span>
+          </button>
+          <button type="button" class="car-type-btn" data-car-type="varedati">
+            <span>🌍 خودرو وارداتی</span>
+          </button>
+        </div>
+
+        <div class="car-brand-nav" id="carBrandNav" role="tablist"></div>
+      </section>
+      
       <div class="table-wrap" id="tableContainer"></div>
     </main>
 

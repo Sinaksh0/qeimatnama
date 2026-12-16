@@ -1,7 +1,7 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
-const MARKET_DATA = {};
+const MARKET_DATA = { car: {} };
 
 const TAB_INFO = {
     summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته و محاسبه حباب" },
@@ -20,8 +20,29 @@ const TICKER_ITEMS = [
     { elementId: "ticker-gold", itemId: "18ayar", statusId: "gold-status", pillId: "gold pill" }
 ];
 
-let activeTab = localStorage.getItem("set_tab") || "summary";
+const CAR_BRANDS = {
+    irankhodro: "dakheli/irankhodro",
+    saipa: "dakheli/saipa",
+    modiran: "dakheli/modiran",
+    kerman: "dakheli/kerman",
+    bahman: "dakheli/bahman",
+    sayer: "dakheli/sayer",
+    toyota: "varedati/toyota",
+    hyundai: "varedati/hyundai",
+    kia: "varedati/kia",
+    bmw: "varedati/bmw",
+    benz: "varedati/benz",
+    audi: "varedati/audi",
+    volvo: "varedati/volvo",
+    mazda: "varedati/mazda",
+    mitsubishi: "varedati/mitsubishi",
+    nissan: "varedati/nissan",
+    honda: "varedati/honda"
+};
 
+let activeTab = localStorage.getItem("set_tab") || "summary";
+let activeCarType = "dakheli";
+let activeBrand = "irankhodro"
 let savedIds = JSON.parse(localStorage.getItem("qeimatnama_indigo_favs") || '[]');
 
 const tableContainer = document.getElementById("tableContainer");
@@ -30,6 +51,8 @@ const sectionHint = document.getElementById("sectionHint");
 const pageLoader = document.getElementById("pageLoader");
 const loaderStatus = document.getElementById("loaderStatus");
 const btnRefresh = document.getElementById("btnRefresh");
+const carNavSection = document.getElementById("carNavSection");
+const carBrandNav = document.getElementById("carBrandNav");
 let isFirstLoad = true;
 
 
@@ -42,6 +65,15 @@ async function load_price() {
     
     const data = await response.json();
     return data
+}
+    
+async function load_car_price(method_brand) {
+    const response = await fetch(`${CAR_API}/${method_brand}`);
+    if (!response.ok) {
+        throw new Error("پاسخ نامعتبر از سرور: " + response.status);
+    }
+    const data = await response.json();
+    return data;
 }
 
 function getIconBySlug(slug) {
@@ -62,7 +94,7 @@ function getIconBySlug(slug) {
         return currencyIcons[slug];
     }
 
-    if (slug.includes("sekkeh") || slug.includes("bahar") || slug.includes("nim") || slug.includes("rob")) {
+    else if (slug.includes("sekkeh") || slug.includes("bahar") || slug.includes("nim") || slug.includes("rob")) {
         return "🪙";
     }
 
@@ -114,6 +146,17 @@ function mapItem(item) {
     }
 }
 
+function mapCarItem(item) {
+    return {
+        id: item.name_persian ?? item.name,
+        brand: item.brand,
+        factory: item.factory_price_txt,
+        bazar: item.bazar_price_txt,
+        change: item.change_price,
+        disagreement: item.disagreement_price
+    }
+}
+
 async function prepare_data () {
     const data = await load_price()
 
@@ -146,6 +189,36 @@ async function prepare_data () {
     renderTable();
     refreshSimulation();
     animateTabContent();
+}
+
+async function prepare_car_data () {
+    for (const [category, brands] of Object.entries(CAR_BRANDS)) {
+        try {
+            const data = await load_car_price(brands);
+            if (data && Array.isArray(data.cars)) {
+                MARKET_DATA.car[category] = data.cars.map(mapCarItem);
+            }
+        } catch (error) {
+            console.error(`Error loading car price for ${brands}:`, error);
+        }
+    }
+    insert_button_car();
+}
+
+function insert_button_car () {
+    const availableBrands = Object.entries(CAR_BRANDS)
+        .filter(([, path]) => path.startsWith(`${activeCarType}/`))
+        .filter(([brand]) => MARKET_DATA.car[brand]?.length);
+
+    if (!availableBrands.some(([brand]) => brand === activeBrand)) {
+        activeBrand = availableBrands[0]?.[0] || "";
+    }
+
+    carBrandNav.innerHTML = availableBrands.map(([brand]) => `
+        <button type="button" class="car-brand-btn ${brand === activeBrand ? "active" : ""}" data-car-brand="${brand}">
+          <span>${MARKET_DATA.car[brand][0].brand || brand}</span>
+        </button>
+    `).join("");
 }
 
 function formatPrice(val, isUSD, includeUnit = true) {
@@ -283,35 +356,36 @@ function renderTable() {
     }
 
     if (activeTab === "car") {
-        if(!MARKET_DATA.car) {
+        const cars = rows[activeBrand] || [];
+        if (!cars.length) {
             tableContainer.innerHTML = `<div class="empty-msg">به زودی لیست خودرو ها در دسترس قرار خواهد گرفت</div>`;
             return;
         }
+
         tableContainer.innerHTML = `
         <table bordered striped compact>
             <thead>
             <tr>
-                <th>نماد</th>
-                <th>مدل خودرو</th>
-                <th>💵 نرخ فروش</th>
-                <th>🏷️ نوع</th>
-                <th>⭐ نشان‌گذاری</th>
+                <th>🚘 خودرو</th>
+                <th>🏭 کارخانه</th>
+                <th>🏷️ بازار</th>
+                <th>📈 تغییر ۲۴ساعته</th>
+                <th>↔️ اختلاف کارخانه و بازار</th>
             </tr>
             </thead>
             <tbody>
-            ${rows.map(r => `
+            ${cars.map(r => `
                 <tr>
-                <td class="col-symbol">${r.icon}</td>
-                <td class="col-title">${r.title}</td>
-                <td class="col-price">${formatPrice(r.price, r.isUSD, false)}</td>
-                <td>${r.bubble}</td>
-                <td>${bookmarkButton(r.id)}</td>
+                <td class="col-title">${r.id}</td>
+                <td class="col-price">${r.factory}</td>
+                <td class="col-price">${r.bazar}</td>
+                <td>${r.change}</td>
+                <td>${r.disagreement}</td>
                 </tr>
             `).join("")}
             </tbody>
         </table>
         `;
-
         return;
     }
 
@@ -354,6 +428,7 @@ async function refreshData() {
 
     try {
         await prepare_data();
+        await prepare_car_data();
     } 
     catch (err) 
     {
@@ -409,6 +484,7 @@ else if (activeTab === "car")
     if (caractive) {
         caractive.classList.add("active");
     }
+    carNavSection.classList.remove("hidden");
 }
 else if (activeTab === "personal")
 {
@@ -431,17 +507,43 @@ tableContainer.addEventListener("click", event => {
 // برای همه دکمه‌های تب، رویداد کلیک می‌سازد.
 document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-        // کلاس active را از همه تب‌ها حذف می‌کند.
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        // تب کلیک‌شده را فعال می‌کند.
         btn.classList.add("active");
-        // نام تب انتخاب‌شده را در activeTab ذخیره می‌کند.
+
         activeTab = btn.dataset.tab;
         localStorage.setItem("set_tab", activeTab);
-
+        
+        if (activeTab === "car") {
+            carNavSection.classList.remove("hidden");
+        }
+        else 
+        {
+            if (!carNavSection.classList.contains("hidden")) {
+                carNavSection.classList.add("hidden");
+            }
+        }
         renderTable();
         animateTabContent();
     });
+});
+
+document.querySelectorAll(".car-type-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".car-type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCarType = btn.dataset.carType;
+        insert_button_car();
+        renderTable();
+    });
+});
+
+carBrandNav.addEventListener("click", event => {
+    const btn = event.target.closest(".car-brand-btn");
+    if (!btn) return;
+
+    activeBrand = btn.dataset.carBrand;
+    insert_button_car();
+    renderTable();
 });
 
 // کلاس انیمیشن را از نو شروع می‌کند تا هر بار تب عوض شود، حرکت تکرار شود.
