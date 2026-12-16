@@ -1,7 +1,7 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
-const MARKET_DATA = { car: {} };
+const MARKET_DATA = {};
 
 const TAB_INFO = {
     summary: { title: "⇄ گزارش جامع خلاصه بازار", hint: "نرخ روزانه، نوسانات ۲۴ ساعته و محاسبه حباب" },
@@ -40,9 +40,29 @@ const CAR_BRANDS = {
     honda: "varedati/honda"
 };
 
+const Brand_Car = {
+    irankhodro: "ایران خودرو",
+    saipa: "سایپا",
+    modiran: "مدیران خودرو",
+    kerman: "کرمان موتور",
+    bahman: "بهمن موتور",
+    sayer: "سایر خودروها",
+    toyota: "تویوتا",
+    hyundai: "هیوندای",
+    kia: "کیا",
+    bmw: "بی ام و",
+    benz: "بنز",
+    audi: "آوی",
+    volvo: "ولو",
+    mazda: "مایزدا",
+    mitsubishi: "میتسوبیشی",
+    nissan: "نیسان",
+    honda: "هوندا"
+};
+
 let activeTab = localStorage.getItem("set_tab") || "summary";
 let activeCarType = "dakheli";
-let activeBrand = "irankhodro"
+let activeBrand = "irankhodro";
 let savedIds = JSON.parse(localStorage.getItem("qeimatnama_indigo_favs") || '[]');
 
 const tableContainer = document.getElementById("tableContainer");
@@ -149,7 +169,6 @@ function mapItem(item) {
 function mapCarItem(item) {
     return {
         id: item.name_persian ?? item.name,
-        brand: item.brand,
         factory: item.factory_price_txt,
         bazar: item.bazar_price_txt,
         change: item.change_price,
@@ -216,7 +235,7 @@ function insert_button_car () {
 
     carBrandNav.innerHTML = availableBrands.map(([brand]) => `
         <button type="button" class="car-brand-btn ${brand === activeBrand ? "active" : ""}" data-car-brand="${brand}">
-          <span>${MARKET_DATA.car[brand][0].brand || brand}</span>
+          <span>${Brand_Car[brand] || brand}</span>
         </button>
     `).join("");
 }
@@ -358,7 +377,7 @@ function renderTable() {
     if (activeTab === "car") {
         const cars = rows[activeBrand] || [];
         if (!cars.length) {
-            tableContainer.innerHTML = `<div class="empty-msg">به زودی لیست خودرو ها در دسترس قرار خواهد گرفت</div>`;
+            tableContainer.innerHTML = `<div class="empty-msg">اینترنت خود را بررسی کنید.</div>`;
             return;
         }
 
