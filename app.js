@@ -1,3 +1,4 @@
+
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
@@ -30,6 +31,7 @@ const CAR_BRANDS = {
     toyota: "varedati/toyota",
     hyundai: "varedati/hyundai",
     kia: "varedati/kia",
+    volkswagen: "varedati/volkswagen",
     bmw: "varedati/bmw",
     benz: "varedati/benz",
     audi: "varedati/audi",
@@ -37,7 +39,13 @@ const CAR_BRANDS = {
     mazda: "varedati/mazda",
     mitsubishi: "varedati/mitsubishi",
     nissan: "varedati/nissan",
-    honda: "varedati/honda"
+    honda: "varedati/honda",
+    mg: "varedati/mg",
+    byd: "varedati/byd",
+    gac: "varedati/gac",
+    changan: "varedati/changan",
+    skoda: "varedati/skoda",
+    venucia: "varedati/venucia"
 };
 
 const Brand_Car = {
@@ -50,14 +58,21 @@ const Brand_Car = {
     toyota: "تویوتا",
     hyundai: "هیوندای",
     kia: "کیا",
-    bmw: "بی ام و",
+    volkswagen: "فولکس واگن",
+    bmw: "BMW",
     benz: "بنز",
-    audi: "آوی",
+    audi: "آئودی",
     volvo: "ولو",
-    mazda: "مایزدا",
+    mazda: "مزدا",
     mitsubishi: "میتسوبیشی",
     nissan: "نیسان",
-    honda: "هوندا"
+    honda: "هوندا",
+    mg: "MG",
+    byd: "BYD",
+    gac: "GAC",
+    changan: "چانگان",
+    skoda: "اشکودا",
+    venucia: "ونوسیا"
 };
 
 let activeTab = localStorage.getItem("set_tab") || "summary";
