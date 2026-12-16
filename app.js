@@ -1,4 +1,3 @@
-
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
