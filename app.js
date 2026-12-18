@@ -1,6 +1,29 @@
 const MAIN_API = "https://alnchnd.apidarkness.workers.dev/all";
 const CAR_API = "https://car.apidarkness.workers.dev";
 
+// فقط وقتی صفحه داخل تلگرام اجرا شود تنظیمات Mini App اعمال می‌شوند.
+function initializeTelegramMiniApp() {
+    const webApp = window.Telegram?.WebApp;
+    if (!webApp) return;
+
+    document.documentElement.classList.add("telegram-mini-app");
+    webApp.ready();
+    webApp.expand();
+
+    if (typeof webApp.isVersionAtLeast === "function" && webApp.isVersionAtLeast("6.1")) {
+        webApp.setHeaderColor("#101426");
+        webApp.setBackgroundColor("#101426");
+    }
+
+    if (typeof webApp.isVersionAtLeast === "function"
+        && webApp.isVersionAtLeast("7.7")
+        && typeof webApp.disableVerticalSwipes === "function") {
+        webApp.disableVerticalSwipes();
+    }
+}
+
+initializeTelegramMiniApp();
+
 const MARKET_DATA = { car: {} };
 
 const TAB_INFO = {
@@ -30,7 +53,6 @@ const CAR_BRANDS = {
     toyota: "varedati/toyota",
     hyundai: "varedati/hyundai",
     kia: "varedati/kia",
-    volkswagen: "varedati/volkswagen",
     bmw: "varedati/bmw",
     benz: "varedati/benz",
     audi: "varedati/audi",
@@ -38,13 +60,7 @@ const CAR_BRANDS = {
     mazda: "varedati/mazda",
     mitsubishi: "varedati/mitsubishi",
     nissan: "varedati/nissan",
-    honda: "varedati/honda",
-    mg: "varedati/mg",
-    byd: "varedati/byd",
-    gac: "varedati/gac",
-    changan: "varedati/changan",
-    skoda: "varedati/skoda",
-    venucia: "varedati/venucia"
+    honda: "varedati/honda"
 };
 
 const Brand_Car = {
@@ -57,21 +73,14 @@ const Brand_Car = {
     toyota: "تویوتا",
     hyundai: "هیوندای",
     kia: "کیا",
-    volkswagen: "فولکس واگن",
-    bmw: "BMW",
+    bmw: "بی ام و",
     benz: "بنز",
-    audi: "آئودی",
+    audi: "آوی",
     volvo: "ولو",
-    mazda: "مزدا",
+    mazda: "مایزدا",
     mitsubishi: "میتسوبیشی",
     nissan: "نیسان",
-    honda: "هوندا",
-    mg: "MG",
-    byd: "BYD",
-    gac: "GAC",
-    changan: "چانگان",
-    skoda: "اشکودا",
-    venucia: "ونوسیا"
+    honda: "هوندا"
 };
 
 let activeTab = localStorage.getItem("set_tab") || "summary";
@@ -96,11 +105,11 @@ async function load_price() {
     if (!response.ok) {
         throw new Error("پاسخ نامعتبر از سرور: " + response.status);
     }
-
+    
     const data = await response.json();
     return data
 }
-
+    
 async function load_car_price(method_brand) {
     const response = await fetch(`${CAR_API}/${method_brand}`);
     if (!response.ok) {
@@ -275,7 +284,7 @@ function updateTickers() {
         const item = MARKET_DATA.summary.find(entry => entry.id === itemId);
 
         if (!element || !item || !status || !pill) return;
-
+        
         status.classList.remove("delta-up", "delta-down");
         pill.classList.remove("up", "down");
         element.textContent = formatPrice(item.price, item.isUSD, true);
@@ -285,7 +294,7 @@ function updateTickers() {
             status.classList.add("delta-up");
             pill.classList.add("up")
         } 
-
+        
         else if (item.sign === "-") {
             status.textContent = ` [${item.percentage}٪ ▼]`;
             status.classList.add("delta-down");
@@ -461,16 +470,23 @@ async function refreshData() {
 
     try {
         await prepare_data();
-        await prepare_car_data();
-    } 
-    catch (err) 
+    }
+    catch (err)
     {
-        console.error("خطا در بارگذاری داده‌ها:", err);
+        console.error("خطا در بارگذاری قیمت‌ها:", err);
         if (loaderStatus) {
             loaderStatus.textContent = "خطا در ارتباط با سرور؛ لطفاً دوباره تلاش کنید.";
         }
         tableContainer.innerHTML = `<div class="empty-msg">خطا در بارگذاری داده‌ها. لطفاً اتصال اینترنت را بررسی کرده و دکمه به‌روزرسانی را بزنید.</div>`;
-    } 
+    }
+
+    try {
+        await prepare_car_data();
+    }
+    catch (err)
+    {
+        console.error("خطا در بارگذاری خودروها:", err);
+    }
     finally 
     {
         btnRefresh.classList.remove("is-syncing");
@@ -545,7 +561,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
         activeTab = btn.dataset.tab;
         localStorage.setItem("set_tab", activeTab);
-
+        
         if (activeTab === "car") {
             carNavSection.classList.remove("hidden");
         }
